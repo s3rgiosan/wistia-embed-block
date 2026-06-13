@@ -1,0 +1,28 @@
+{
+  "$schema": "https://playground.wordpress.net/blueprint-schema.json",
+  "landingPage": "/?playground_demo=1",
+  "preferredVersions": { "php": "8.3", "wp": "latest" },
+  "login": true,
+  "steps": [
+    {
+      "step": "writeFile",
+      "path": "/wordpress/wp-content/mu-plugins/playground-demo.php",
+      "data": "<?php\nadd_action('template_redirect', function () {\n    if (empty($_GET['playground_demo'])) {\n        return;\n    }\n    $post = get_page_by_path('playground-demo', OBJECT, 'post');\n    if ($post) {\n        wp_safe_redirect(admin_url(\"post.php?post={$post->ID}&action=edit\"));\n        exit;\n    }\n    wp_safe_redirect(admin_url('post-new.php'));\n    exit;\n});\n"
+    },
+    {
+      "step": "installPlugin",
+      "pluginData": {
+        "resource": "git:directory",
+        "url": "https://github.com/s3rgiosan/wistia-embed-block",
+        "ref": "main",
+        "refType": "branch",
+        "path": "/"
+      },
+      "options": { "activate": true }
+    },
+    {
+      "step": "runPHP",
+      "code": "<?php require '/wordpress/wp-load.php'; $content = '<!-- wp:paragraph --><p>This plugin adds a <strong>Wistia Embed</strong> variation to the core Embed block. Paste a Wistia video URL (for example <code>https://home.wistia.com/medias/nh7xw6o6x1</code>) and it renders as a responsive embed. The block below is already configured as a Wistia embed.</p><!-- /wp:paragraph -->'.\"\\n\\n\".'<!-- wp:embed {\"url\":\"https://home.wistia.com/medias/nh7xw6o6x1\",\"type\":\"video\",\"providerNameSlug\":\"wistia\",\"responsive\":true,\"className\":\"wp-embed-aspect-16-9 wp-has-aspect-ratio\"} -->'.\"\\n\".'<figure class=\"wp-block-embed is-type-video is-provider-wistia wp-block-embed-wistia wp-embed-aspect-16-9 wp-has-aspect-ratio\"><div class=\"wp-block-embed__wrapper\">'.\"\\n\".'https://home.wistia.com/medias/nh7xw6o6x1'.\"\\n\".'</div></figure>'.\"\\n\".'<!-- /wp:embed -->'; wp_insert_post(['post_title'=>'Wistia Embed Block Demo','post_name'=>'playground-demo','post_status'=>'draft','post_type'=>'post','post_content'=>$content]);"
+    }
+  ]
+}

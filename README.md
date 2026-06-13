@@ -2,6 +2,8 @@
 
 > A block for embedding Wistia videos in the WordPress block editor.
 
+[![Try in WordPress Playground](https://img.shields.io/badge/Try%20in-WordPress%20Playground-3858E9?logo=wordpress&logoColor=white)](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/s3rgiosan/wistia-embed-block/main/.wp-playground/blueprint.json)
+
 ## Description
 
 The Wistia Embed block enables you to easily embed Wistia videos directly in the WordPress block editor. No need for shortcodes or manual HTML; simply paste the Wistia video link, and the block takes care of the rest.
