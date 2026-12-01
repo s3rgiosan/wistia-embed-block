@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file, per [the Ke
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-01
+
 ### Added
 
 - "Try in WordPress Playground" README button backed by `.wp-playground/blueprint.json`, seeded with a demo post containing the Wistia Embed block.
