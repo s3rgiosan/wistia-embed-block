@@ -22,6 +22,13 @@ The plugin recognizes the following Wistia URL patterns:
 - `https://<subdomain>.wi.st/medias/<video-id>`
 - `https://<subdomain>.wistia.net/medias/<video-id>`
 
+Wistia channels use the channel share link:
+
+- `https://fast.wistia.com/embed/channel/<channel-id>`
+- `https://fast.wistia.net/embed/channel/<channel-id>`
+
+Channels embed inline and responsive by default. Add `?mode=popover` or `?mode=playlist` to the URL to use another Wistia channel mode. The channel page URL (`https://<subdomain>.wistia.com/channels/<channel-id>`) is not supported by Wistia's oEmbed endpoint.
+
 ## Installation
 
 ### Manual Installation
@@ -46,7 +53,7 @@ composer require s3rgiosan/wistia-embed-block
 
 ## Usage
 
-1. In the block editor, add a new block and search for "Wistia Embed", or simply paste a Wistia video URL into the editor.
+1. In the block editor, add a new block and search for "Wistia Embed" or "Wistia Channel", or paste a Wistia video or channel URL into the editor.
 2. The block will automatically detect the Wistia URL and render a responsive video embed.
 
 ## Changelog

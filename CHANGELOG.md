@@ -7,6 +7,8 @@ All notable changes to this project will be documented in this file, per [the Ke
 ### Added
 
 - "Try in WordPress Playground" README button backed by `.wp-playground/blueprint.json`, seeded with a demo post containing the Wistia Embed block.
+- "Wistia Channel" embed variation for Wistia channel share links (`https://fast.wistia.com/embed/channel/<channel-id>`).
+- Wistia channels embed inline and responsive by default; a `mode` parameter in the URL overrides it.
 
 ## [1.5.1] - 2026-05-08
 

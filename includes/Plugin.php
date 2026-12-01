@@ -12,6 +12,13 @@ class Plugin {
 	const EMBED_PATTERN = '#https?://[^.]+\.(wistia\.com|wi\.st|wistia\.net)/(medias|embed)/.*#';
 
 	/**
+	 * Wistia channel share link pattern.
+	 *
+	 * @var string
+	 */
+	const CHANNEL_PATTERN = '#https?://[^.]+\.(wistia\.com|wistia\.net)/embed/channel/.*#';
+
+	/**
 	 * Plugin singleton instance.
 	 *
 	 * @var Plugin $instance Plugin Singleton instance
@@ -37,6 +44,7 @@ class Plugin {
 		add_action( 'init', [ $this, 'add_oembed_provider' ] );
 		add_action( 'enqueue_block_editor_assets', [ $this, 'enqueue_block_editor_assets' ] );
 		add_filter( 'rest_request_after_callbacks', [ $this, 'update_provider_name' ], 10, 3 );
+		add_filter( 'oembed_fetch_url', [ $this, 'set_channel_default_mode' ], 10, 2 );
 	}
 
 	/**
@@ -82,6 +90,49 @@ class Plugin {
 	}
 
 	/**
+	 * Embed Wistia channels inline by default.
+	 *
+	 * Wistia returns a popover channel when the URL has no `mode` parameter.
+	 * This adds `mode=inline` and `responsive=true` to the channel URL sent to
+	 * the oEmbed endpoint. A URL that sets its own `mode` is not changed.
+	 *
+	 * @param  string $provider URL of the oEmbed provider, with the query args.
+	 * @param  string $url      URL of the content to embed.
+	 * @return string
+	 */
+	public function set_channel_default_mode( $provider, $url ) {
+
+		if ( ! is_string( $provider ) || ! is_string( $url ) ) {
+			return $provider;
+		}
+
+		if ( false === strpos( $provider, 'fast.wistia.com/oembed' ) || ! preg_match( self::CHANNEL_PATTERN, $url ) ) {
+			return $provider;
+		}
+
+		$query  = wp_parse_url( $url, PHP_URL_QUERY );
+		$params = [];
+
+		if ( is_string( $query ) ) {
+			wp_parse_str( $query, $params );
+		}
+
+		if ( isset( $params['mode'] ) ) {
+			return $provider;
+		}
+
+		$url = add_query_arg(
+			[
+				'mode'       => 'inline',
+				'responsive' => 'true',
+			],
+			$url
+		);
+
+		return add_query_arg( 'url', rawurlencode( $url ), $provider );
+	}
+
+	/**
 	 * Filter the REST response to change the provider name.
 	 *
 	 * @param  \WP_REST_Response|\WP_HTTP_Response|\WP_Error|mixed $response Result to send to the client.
@@ -104,7 +155,8 @@ class Plugin {
 		}
 
 		if ( is_object( $response ) && isset( $response->provider_name ) ) {
-			$response->provider_name = 'Wistia';
+			// The block editor builds `providerNameSlug` from this name, so it must match a variation name.
+			$response->provider_name = preg_match( self::CHANNEL_PATTERN, $params['url'] ) ? 'Wistia Channel' : 'Wistia';
 		}
 
 		return $response;
